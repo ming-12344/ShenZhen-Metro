@@ -6,16 +6,22 @@
 <section class="page-heading">
   <p class="eyebrow">Lines</p>
   <h1>线路浏览</h1>
-  <p class="lead">第一版包含深圳地铁部分主要线路，后续可以继续补全数据。</p>
+  <p class="lead">第二版覆盖深圳地铁主要运营线路，点击站点可查看所属线路、换乘状态和相邻站。</p>
 </section>
 
 <section class="line-list">
   {% for line in lines %}
-  <article class="line-card" style="--line-color: {{ line.color }}">
+  <article id="{{ line.id }}" class="line-card" style="--line-color: {{ line.color }}">
     <h2><span></span>{{ line.name }}</h2>
     <ol>
       {% for station in line.stations %}
-      <li>{{ station }}</li>
+      {% set detail = planner.station_detail(station) if planner is defined else none %}
+      <li>
+        <a href="/stations/{{ station }}">{{ station }}</a>
+        {% if detail and detail.is_transfer %}
+        <small>换乘</small>
+        {% endif %}
+      </li>
       {% endfor %}
     </ol>
   </article>

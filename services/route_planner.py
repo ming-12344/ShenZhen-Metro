@@ -17,15 +17,24 @@ class RoutePlanner:
         self.lines = lines
         self.graph: dict[str, list[Edge]] = defaultdict(list)
         self.station_lines: dict[str, set[str]] = defaultdict(set)
+        self.line_lookup: dict[str, dict[str, Any]] = {}
+        self.adjacent_by_station: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
         self._build_graph(lines)
 
     def _build_graph(self, lines: list[dict[str, Any]]) -> None:
         for line in lines:
             line_name = line["name"]
             stations = line["stations"]
+            self.line_lookup[line_name] = line
 
             for station in stations:
                 self.station_lines[station].add(line_name)
+
+            for index, station in enumerate(stations):
+                if index > 0:
+                    self.adjacent_by_station[station][line_name].append(stations[index - 1])
+                if index < len(stations) - 1:
+                    self.adjacent_by_station[station][line_name].append(stations[index + 1])
 
             for left, right in zip(stations, stations[1:]):
                 self.graph[left].append(Edge(right, line_name))
@@ -36,6 +45,32 @@ class RoutePlanner:
 
     def all_lines(self) -> list[dict[str, Any]]:
         return self.lines
+
+    def station_detail(self, station: str) -> dict[str, Any]:
+        station = station.strip()
+        if station not in self.station_lines:
+            raise ValueError("站点不存在")
+
+        lines = [
+            {
+                "name": line_name,
+                "id": self.line_lookup[line_name].get("id", ""),
+                "color": self.line_lookup[line_name].get("color", "#0077b6"),
+            }
+            for line_name in sorted(self.station_lines[station])
+        ]
+
+        adjacent = {
+            line_name: stations
+            for line_name, stations in sorted(self.adjacent_by_station[station].items())
+        }
+
+        return {
+            "name": station,
+            "lines": lines,
+            "is_transfer": len(lines) > 1,
+            "adjacent": adjacent,
+        }
 
     def find_route(self, start: str, end: str) -> dict[str, Any]:
         start = start.strip()
@@ -63,8 +98,22 @@ class RoutePlanner:
             "transfer_count": transfer_count,
             "transfer_stations": transfer_stations,
             "estimated_minutes": station_count * 2 + transfer_count * 5,
+            "estimated_fare": self.estimate_fare(station_count),
             "segments": segments,
         }
+
+    def estimate_fare(self, station_count: int) -> int:
+        if station_count <= 4:
+            return 2
+        if station_count <= 8:
+            return 3
+        if station_count <= 12:
+            return 4
+        if station_count <= 16:
+            return 5
+        if station_count <= 22:
+            return 6
+        return 7
 
     def _shortest_path(self, start: str, end: str) -> tuple[list[str], list[str]]:
         start_state = (start, "")
@@ -130,6 +179,7 @@ class RoutePlanner:
             segments.append(
                 {
                     "line": current_line,
+                    "color": self.line_lookup[current_line].get("color", "#0077b6"),
                     "from": current_stations[0],
                     "to": current_stations[-1],
                     "stations": current_stations,
@@ -141,6 +191,7 @@ class RoutePlanner:
         segments.append(
             {
                 "line": current_line,
+                "color": self.line_lookup[current_line].get("color", "#0077b6"),
                 "from": current_stations[0],
                 "to": current_stations[-1],
                 "stations": current_stations,

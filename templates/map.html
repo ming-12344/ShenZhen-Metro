@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}深圳地铁线路图{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Map</p>
+  <h1>深圳地铁线路图</h1>
+  <p class="lead">站线级示意图用于快速查看线路和换乘关系，不代表真实地理距离。</p>
+</section>
+
+<section class="map-board">
+  {% for line in lines %}
+  <article class="map-line" style="--line-color: {{ line.color }}">
+    <a class="map-line-name" href="/lines#{{ line.id }}">{{ line.name }}</a>
+    <div class="map-track">
+      {% for station in line.stations %}
+      {% set detail = planner.station_detail(station) %}
+      <a class="map-station {% if detail.is_transfer %}transfer{% endif %}" href="/stations/{{ station }}">
+        <span></span>
+        <em>{{ station }}</em>
+      </a>
+      {% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

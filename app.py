@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
+from urllib.parse import unquote
 
 from services.route_planner import RoutePlanner
 
@@ -31,12 +32,34 @@ def index():
 
 @app.get("/lines")
 def lines():
-    return render_template("lines.html", lines=planner.all_lines())
+    return render_template("lines.html", lines=planner.all_lines(), planner=planner)
+
+
+@app.get("/map")
+def metro_map():
+    return render_template("map.html", lines=planner.all_lines(), planner=planner)
+
+
+@app.get("/stations/<station_name>")
+def station_page(station_name: str):
+    try:
+        detail = planner.station_detail(unquote(station_name))
+    except ValueError as error:
+        return render_template("station.html", error=str(error), station=None), 404
+    return render_template("station.html", station=detail, error=None)
 
 
 @app.get("/api/stations")
 def api_stations():
     return jsonify({"stations": planner.all_stations()})
+
+
+@app.get("/api/stations/<station_name>")
+def api_station_detail(station_name: str):
+    try:
+        return jsonify(planner.station_detail(unquote(station_name)))
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 404
 
 
 @app.get("/api/lines")

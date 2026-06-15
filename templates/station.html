@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{% if station %}{{ station.name }}站详情{% else %}站点不存在{% endif %}{% endblock %}
+
+{% block content %}
+{% if error %}
+<section class="result-panel">
+  <h1>站点不存在</h1>
+  <p class="error">{{ error }}</p>
+</section>
+{% else %}
+<section class="page-heading station-heading">
+  <p class="eyebrow">Station</p>
+  <h1>{{ station.name }}</h1>
+  {% if station.is_transfer %}
+  <span class="transfer-badge">换乘站</span>
+  {% else %}
+  <span class="plain-badge">普通站</span>
+  {% endif %}
+</section>
+
+<section class="station-grid">
+  <article class="detail-card">
+    <h2>所属线路</h2>
+    <div class="line-tags">
+      {% for line in station.lines %}
+      <span class="line-pill" style="--line-color: {{ line.color }}">{{ line.name }}</span>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="detail-card">
+    <h2>相邻站</h2>
+    {% for line_name, stations in station.adjacent.items() %}
+    <div class="adjacent-row">
+      <strong>{{ line_name }}</strong>
+      <p>
+        {% for adjacent_station in stations %}
+        <a href="/stations/{{ adjacent_station }}">{{ adjacent_station }}</a>{% if not loop.last %} / {% endif %}
+        {% endfor %}
+      </p>
+    </div>
+    {% endfor %}
+  </article>
+</section>
+{% endif %}
+{% endblock %}
