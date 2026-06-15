@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}深圳地铁线路浏览{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Lines</p>
+  <h1>线路浏览</h1>
+  <p class="lead">第一版包含深圳地铁部分主要线路，后续可以继续补全数据。</p>
+</section>
+
+<section class="line-list">
+  {% for line in lines %}
+  <article class="line-card" style="--line-color: {{ line.color }}">
+    <h2><span></span>{{ line.name }}</h2>
+    <ol>
+      {% for station in line.stations %}
+      <li>{{ station }}</li>
+      {% endfor %}
+    </ol>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

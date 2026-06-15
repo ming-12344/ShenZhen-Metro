@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}深圳地铁路线查询{% endblock %}
+
+{% block content %}
+<section class="query-panel">
+  <div>
+    <p class="eyebrow">Shenzhen Metro</p>
+    <h1>查询深圳地铁换乘路线</h1>
+    <p class="lead">选择起点和终点，查看推荐线路、换乘站、预计耗时和经过站点。</p>
+  </div>
+
+  <form id="route-form" class="route-form">
+    <label>
+      起点站
+      <input id="start" name="start" list="station-options" placeholder="例如：罗湖" autocomplete="off" required>
+    </label>
+    <label>
+      终点站
+      <input id="end" name="end" list="station-options" placeholder="例如：少年宫" autocomplete="off" required>
+    </label>
+    <datalist id="station-options">
+      {% for station in stations %}
+      <option value="{{ station }}"></option>
+      {% endfor %}
+    </datalist>
+    <button type="submit">查询路线</button>
+  </form>
+</section>
+
+<section id="result" class="result-panel hidden" aria-live="polite"></section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}
